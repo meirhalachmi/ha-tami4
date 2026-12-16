@@ -15,3 +15,7 @@ api_request:
       required: false
       selector:
         object:
+    headers:
+      required: false
+      selector:
+        object:

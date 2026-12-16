@@ -16,17 +16,21 @@ from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, Supp
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 
+from .app_headers import APP_HEADERS
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
 ENDPOINT = "https://swelcustomers.strauss-water.com"
+# The key the library sends to the auth server; the app sends an X-API-KEY on every call.
+API_KEY = "96787682-rrzh-0995-v9sz-cfdad9ac7072"
 
 API_REQUEST_SCHEMA = vol.Schema(
     {
         vol.Required("method"): vol.In(["GET", "POST", "PUT", "DELETE"]),
         vol.Required("path"): vol.All(cv.string, vol.Match(r"^/api/v\d+/[A-Za-z0-9_/{}.\-]*$")),
         vol.Optional("data"): vol.Any(dict, list),
+        vol.Optional("headers"): {cv.string: cv.string},
     }
 )
 
@@ -38,10 +42,13 @@ def _api(hass: HomeAssistant):
     return entries[0].runtime_data.api
 
 
-def _request(api, method: str, path: str, data) -> ServiceResponse:
+def _request(api, method: str, path: str, data, extra_headers=None) -> ServiceResponse:
     meta = api.device_metadata
     url = ENDPOINT + path.replace("{device_id}", str(meta.id)).replace("{psn}", str(meta.psn))
-    response = api._session.request(method, url, json=data, timeout=15)  # noqa: SLF001
+    headers = {**APP_HEADERS, "X-API-KEY": API_KEY, **(extra_headers or {})}
+    response = api._session.request(  # noqa: SLF001
+        method, url, json=data, headers=headers, timeout=15
+    )
     try:
         body = response.json()
     except json.JSONDecodeError:
@@ -61,7 +68,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         api = _api(hass)
         try:
             return await hass.async_add_executor_job(
-                _request, api, call.data["method"], call.data["path"], call.data.get("data")
+                _request,
+                api,
+                call.data["method"],
+                call.data["path"],
+                call.data.get("data"),
+                call.data.get("headers"),
             )
         except Exception as ex:  # requests errors, token refresh errors
             raise HomeAssistantError(f"Tami4 request failed: {ex}") from ex

@@ -11,6 +11,6 @@
   "requirements": [
     "Tami4EdgeAPI==3.0"
   ],
-  "version": "0.1.0",
+  "version": "0.1.1",
   "issue_tracker": "https://github.com/meirhalachmi/ha-tami4/issues"
 }

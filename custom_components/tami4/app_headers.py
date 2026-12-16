@@ -7,10 +7,12 @@ device. This patches the library's single request helper to add them.
 
 from __future__ import annotations
 
+import importlib
 import logging
 import uuid
 
-from Tami4EdgeAPI import Tami4EdgeAPI as _api_module
+# The package re-exports the class under the module's name, so fetch the module itself.
+_api_module = importlib.import_module("Tami4EdgeAPI.Tami4EdgeAPI")
 
 _LOGGER = logging.getLogger(__name__)
 

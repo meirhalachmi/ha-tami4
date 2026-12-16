@@ -52,5 +52,25 @@
         "name": "UV upcoming replacement"
       }
     }
+  },
+  "services": {
+    "api_request": {
+      "name": "API request",
+      "description": "Send one request to the Tami4 cloud and return its JSON reply. {device_id} and {psn} in the path are replaced.",
+      "fields": {
+        "method": {
+          "name": "Method",
+          "description": "HTTP method."
+        },
+        "path": {
+          "name": "Path",
+          "description": "API path, e.g. /api/v3/customer/drink"
+        },
+        "data": {
+          "name": "Data",
+          "description": "JSON body for POST/PUT."
+        }
+      }
+    }
   }
 }

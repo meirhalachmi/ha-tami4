@@ -1,0 +1,17 @@
+api_request:
+  fields:
+    method:
+      required: true
+      example: GET
+      selector:
+        select:
+          options: [GET, POST, PUT, DELETE]
+    path:
+      required: true
+      example: /api/v3/customer/drink
+      selector:
+        text:
+    data:
+      required: false
+      selector:
+        object:

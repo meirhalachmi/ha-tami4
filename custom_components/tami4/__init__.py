@@ -9,6 +9,7 @@ from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from . import app_headers
 from .const import CONF_REFRESH_TOKEN
 from .coordinator import Tami4ConfigEntry, Tami4EdgeCoordinator
+from .services import async_setup_services
 
 app_headers.apply()
 
@@ -32,6 +33,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: Tami4ConfigEntry) -> Non
     entry.runtime_data = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    async_setup_services(hass)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: Tami4ConfigEntry) -> None:

@@ -51,7 +51,7 @@ def _request(api, method: str, path: str, data, extra_headers=None) -> ServiceRe
     )
     try:
         body = response.json()
-    except json.JSONDecodeError:
+    except ValueError:  # empty or non-JSON reply (requests may use simplejson)
         body = response.text
     result = {"status": response.status_code, "url_path": path, "body": body}
     if response.status_code >= 400:
